@@ -158,8 +158,23 @@ describe("base32hex decoding", () => {
 		expect(() => decode(invalidInput)).toThrow("Invalid base32hex string");
 	});
 
-	test.each(["C", "CPN", "CPNMUO"])("rejects invalid unpadded length %p", (invalidInput) => {
+	test.each(["C", "CPN", "CPNMUO"])("rejects invalid unpadded length %p in strict mode", (invalidInput) => {
 		expect(() => decode(invalidInput)).toThrow("Invalid base32hex string");
-		expect(() => decode(invalidInput, true)).toThrow("Invalid base32hex string");
+	});
+
+	test.each([
+		{
+			name: "decode with a whole trailing padding character (payme.sk, SBA 3.13)",
+			input: "CPNMU0",
+			expected: new Uint8Array([102, 111, 111]),
+		},
+		{
+			name: "decode with two trailing padding characters",
+			input: "CPNMU00",
+			expected: new Uint8Array([102, 111, 111, 0]),
+		},
+	])("loose mode $name", ({ input, expected }) => {
+		const output = decode(input, true);
+		expect(output).toEqual(expected);
 	});
 });

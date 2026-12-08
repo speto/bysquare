@@ -110,6 +110,15 @@ describe("decode basic functionality", () => {
 
 		expect(result).toEqual(VALID_PAYMENT_ORDER);
 	});
+
+	test("decodes trailing padding characters appended by real encoders (SBA 3.13)", () => {
+		const encoded = encode(VALID_PAYMENT_ORDER, { deburr: false });
+		const pad = 1 - (encoded.length % 8) + 8;
+
+		const result = decode(encoded + "0".repeat(pad));
+
+		expect(result).toEqual(VALID_PAYMENT_ORDER);
+	});
 });
 
 describe("decode error cases", () => {

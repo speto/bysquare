@@ -85,8 +85,9 @@ export function decode(
 
 	input = input.replace(/=+$/, "");
 
+	// Loose mode truncates padding bits to the byte boundary instead of rejecting (@see 3.13).
 	const rem = input.length % 8;
-	if (rem === 1 || rem === 3 || rem === 6) {
+	if (!isLoose && (rem === 1 || rem === 3 || rem === 6)) {
 		throw new Error("Invalid base32hex string");
 	}
 
